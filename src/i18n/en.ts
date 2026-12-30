@@ -2,7 +2,7 @@ import type { Messages } from './ja'
 
 export const en: Messages = {
   description:
-    '4 elements × 2 bits = 8 bits = 256 pattern glyphs, drawn as Border, Tile, Polygon, Corner path, Dot + line, Aster, Dice, 16² pos, Amida and Nested square.',
+    '4 elements × 2 bits = 8 bits = 256 pattern glyphs, drawn as Border, Tile, Polygon, Corner path, Dot + line, Aster, Dice, 16² pos, Amida and Nested square. Four glyphs in a 2×2 grid also make an identicon from any string.',
   languageLabel: 'Language',
   modeNav: 'Mode',
   modes: {
@@ -51,6 +51,17 @@ export const en: Messages = {
 
   grid: { prevPage: 'Previous page', nextPage: 'Next page' },
   code: { copy: 'Copy', copied: 'Copied' },
+
+  identicon: {
+    heading: 'Identicon',
+    description:
+      'A string is hashed to 5 bytes: 4 bytes pick the glyphs of a 2×2 grid, and the last byte picks a hue and which cells are inverted (40 bits in all). The same input always gives the same icon.',
+    inputLabel: 'Text to turn into an identicon',
+    modeLabel: 'Mode',
+    colored: 'Color',
+    bytes: 'Bytes used',
+    samples: 'More names',
+  },
 
   preview: {
     heading: 'Selected pattern',

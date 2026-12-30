@@ -12,7 +12,7 @@ import type {
 
 export const ja = {
   description:
-    '4要素 × 2bit = 8bit = 256通りのパターン図形を、ボーダー、タイル、ポリゴン、4隅パス、丸点+線、Aster、ダイス、16² pos、あみだ、二重四角で表現します。',
+    '4要素 × 2bit = 8bit = 256通りのパターン図形を、ボーダー、タイル、ポリゴン、4隅パス、丸点+線、Aster、ダイス、16² pos、あみだ、二重四角で表現します。グリフを 2×2 に並べると、任意の文字列から identicon も作れます。',
   languageLabel: '言語',
   modeNav: 'モード選択',
   modes: {
@@ -61,6 +61,17 @@ export const ja = {
 
   grid: { prevPage: '前ページ', nextPage: '次ページ' },
   code: { copy: 'コピー', copied: 'コピーしました' },
+
+  identicon: {
+    heading: 'Identicon',
+    description:
+      '文字列をハッシュして 5 byte を取り、4 byte を 2×2 のグリフ、残り 1 byte を色相と反転するマスに使います (計 40bit)。同じ入力からは常に同じ図形になります。',
+    inputLabel: 'Identicon にする文字列',
+    modeLabel: 'モード',
+    colored: '色',
+    bytes: '使った byte',
+    samples: 'いろいろな名前',
+  },
 
   preview: {
     heading: '選択中のパターン',

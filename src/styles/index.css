@@ -215,6 +215,103 @@ aside h2 {
   outline-offset: 1px;
 }
 
+.identicon-demo {
+  display: grid;
+  gap: 12px;
+  padding: 20px 32px 8px;
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.identicon-demo h2,
+.identicon-demo h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.identicon-demo h3 {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.identicon-demo .desc {
+  max-width: 760px;
+  margin: 0;
+}
+
+.identicon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  font-size: 0.85rem;
+}
+
+.identicon-input,
+.identicon-controls select {
+  padding: 8px 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  border: 1px solid var(--grid-line);
+  border-radius: 8px;
+}
+
+.identicon-input {
+  width: min(360px, 100%);
+}
+
+.identicon-input:focus-visible,
+.identicon-controls select:focus-visible,
+.identicon-controls input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.identicon-main {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.identicon-sizes {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.identicon,
+.identicon > svg {
+  display: block;
+}
+
+.identicon-bytes {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.identicon-bytes code {
+  color: var(--text);
+}
+
+.identicon-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.identicon-samples li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
 .fupf-text {
   margin: 0;
   font-size: 2rem;
