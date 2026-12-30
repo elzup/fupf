@@ -31,5 +31,10 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Node 25+ は Web Storage が既定で有効になり、組み込みの localStorage が jsdom のものを隠して
+    // usePersistentState のテストが落ちる (--localstorage-file 未指定の警告が出る)。CI の Node 24 でも害はない
+    poolOptions: {
+      forks: { execArgv: ['--no-experimental-webstorage'] },
+    },
   },
 })
