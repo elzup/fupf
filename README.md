@@ -4,21 +4,48 @@
 
 English | [日本語](README.ja.md)
 
-A preview that visualizes all `4↑4 = 4^4 = 256` pattern glyphs.
+Geometric identicons built from 256 (`4^4`) pattern glyphs, rendered as SVG strings. Zero dependencies, framework-free.
 
-![fupf glyph in 16² pos mode](docs/fupf-ss.png)
+![fupf identicons on light and dark backgrounds, and one input drawn in eight glyph modes](docs/fupf-identicons.png)
 
-The Clock demo on the site samples the current HH, MM, and SS at roughly even intervals from the 256 patterns and displays them.
+**Demo:** https://elzup.github.io/fupf/ (type any text to get its identicon, and browse all 256 glyphs of each mode)
 
-## Files
+## Identicon
 
-- `src/` — React + TypeScript source
-  - `glyph/` — framework-free SVG generation (`renderGlyph`), one file per mode under `glyph/modes/`
-  - `lib/` — app state and the mapping from UI state to glyph options
-  - `components/` — React components
-- `index.html` — Vite entry point
+```bash
+npm install fupf-glyph
+```
 
-## Modes
+```ts
+import { renderIdenticon } from 'fupf-glyph'
+
+const { svg } = renderIdenticon('alice') // 64px, Nested square glyphs, colored
+renderIdenticon('alice', { size: 40, mode: 'triSplit', colored: false })
+```
+
+`svg` is a standalone `<svg>` string: put it in the DOM, save it as a file, or use it as a data URI.
+
+### How it works
+
+The input is turned into 5 bytes, and each byte has one job:
+
+| Byte            | Decides                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| 0–3             | The glyphs of the 2×2 grid: top-left, top-right, bottom-left, bottom-right (256 shapes each) |
+| 4, upper 4 bits | The hue, one of 16 (`IDENTICON_HUES`, Tailwind 500 shades that read on light and dark)       |
+| 4, lower 4 bits | Which cells are inverted: filled with the hue, with the glyph cut out                        |
+
+- A string is encoded as UTF-8 and hashed with [cyrb53](https://github.com/bryc/code/blob/master/jshash/experimental/cyrb53.js) (not cryptographic). To use your own hash, pass its bytes instead: `renderIdenticon(new Uint8Array(digest))` uses the first 5 bytes.
+- The shape alone carries 32 bits, so the icon still differs in grayscale or for people who cannot tell the hues apart. With 1,000 people on one page, the chance that two of them get the same shape is about 0.01%.
+- Inverted cells cut the glyph out with an SVG mask, so the icon works on any background. `colored: false` draws everything in `currentColor`.
+- The input text never appears in the SVG.
+- The picture for a given input is part of the API: changing it would be a major version.
+
+`identiconBytes(input)` returns the 5 bytes, and `mode` accepts any of the glyph modes below. Nested square (`nested`) is the default because its filled shapes stay readable at avatar sizes (24–48px).
+
+## Glyphs
+
+Each glyph draws one byte (`4↑4 = 4^4 = 256` patterns). The Clock demo on the site samples the current HH, MM, and SS at roughly even intervals from the 256 patterns and displays them.
 
 ![Mode cards with sample glyphs and mode ids](docs/fupf-modes.png)
 
@@ -37,13 +64,9 @@ Labels in parentheses are the names shown in the UI.
 - **Amida** (あみだ): `4^3 * 4 amida type` — four vertical bars; in each of the top/middle/bottom rows choose "no rung / 1–2 / 2–3 / 3–4", then trace the path from one of four start positions. Rungs not taken are highlighted, and bars touched by neither a rung nor the path can be drawn normally, in another color, or hidden.
 - **Nested square** (二重四角): `2^4 * 2^4 nested type` — an outer and an inner square, both cut by the diagonals. Upper 4 bits fill the outer trapezoids, lower 4 bits the inner right isosceles triangles (each top → right → bottom → left); when both are on for a side they merge into one large triangle. Drawn filled or as borders only.
 
-## Library
+![fupf glyph in 16² pos mode](docs/fupf-ss.png)
 
-The SVG renderer is published on npm as `fupf-glyph` (zero dependencies, ESM + CJS, typed).
-
-```bash
-npm install fupf-glyph
-```
+### Rendering a glyph
 
 ```ts
 import { renderGlyph } from 'fupf-glyph'
@@ -51,7 +74,7 @@ import { renderGlyph } from 'fupf-glyph'
 const { svg, notation } = renderGlyph(0xa5, { mode: 'pos16', size: 64 })
 ```
 
-Each mode is also exported on its own (`renderPos16`, `renderAmida`, ...). Options depend on `mode` and are type-checked. Importing a single mode bundles to about 0.5–1.4 kB gzip; all modes are about 6 kB.
+Each mode is also exported on its own (`renderPos16`, `renderAmida`, ...). Options depend on `mode` and are type-checked. Importing a single mode bundles to about 0.5–1.4 kB gzip; all modes are about 6 kB, and `renderIdenticon` (which can draw any mode) about 8 kB.
 
 Glyphs are drawn like text: lines and fills use `currentColor`, so they follow the surrounding `color` on dark and light backgrounds alike. Lighter tones and guides are expressed with opacity; color-coded parts (path order, aster directions, ...) use mid-tone accents that read on both. Every mode also accepts:
 
@@ -67,6 +90,15 @@ renderGlyph(0x5a, {
 ```
 
 Some modes have their own defaults on top of `DEFAULT_PALETTE` (`MODE_PALETTES`: symbols and triSplit in cyan / pink, box in indigo / amber); a `palette` you pass wins over them.
+
+## Files
+
+- `src/` — React + TypeScript source
+  - `glyph/` — the npm package: framework-free SVG generation (`renderGlyph`, `renderIdenticon`), one file per mode under `glyph/modes/`
+  - `lib/` — app state and the mapping from UI state to glyph options
+  - `components/` — React components
+- `scripts/docs-images.ts` — regenerates the images in `docs/` (`nr docs:images`, needs `rsvg-convert`)
+- `index.html` — Vite entry point
 
 ## Development
 
@@ -84,3 +116,7 @@ nr lint   # lint with oxlint
 ## Deployment
 
 Published on GitHub Pages: https://elzup.github.io/fupf/
+
+## License
+
+MIT
