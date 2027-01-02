@@ -66,6 +66,8 @@ Some modes have their own defaults on top of `DEFAULT_PALETTE` (`MODE_PALETTES`:
 
 ## Identicon
 
+**Demo:** https://elzup.github.io/fupf/identicon.html
+
 ![fupf identicons: the same 8 names in the nested mode on white, aster on black and pos16 on white](docs/fupf-identicons.png)
 
 ```ts

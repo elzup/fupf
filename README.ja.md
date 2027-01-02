@@ -64,6 +64,8 @@ renderGlyph(0x5a, {
 
 ## Identicon
 
+**デモ:** https://elzup.github.io/fupf/identicon.html
+
 ![fupf identicon。同じ 8 つの名前を、白地に nested、黒地に aster、白地に pos16 で描いたもの](docs/fupf-identicons.png)
 
 ```ts
