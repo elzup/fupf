@@ -82,7 +82,7 @@ function awesomeImage(): void {
       const x = left + (index % 4) * pitch
       const y = 10 + Math.floor(index / 4) * 138
       return (
-        place(input, x, y, size, LIGHT) +
+        place(input, x, y, size, LIGHT, 'pos16') +
         label(
           input,
           x + size / 2,

@@ -70,6 +70,7 @@ export const ja = {
     backLink: '← グリフの一覧',
     inputLabel: 'Identicon にする文字列',
     modeLabel: 'モード',
+    theme: { label: 'テーマ', light: 'ライト', dark: 'ダーク' },
     bytes: '使った byte',
     samples: 'いろいろな名前',
     layout: {

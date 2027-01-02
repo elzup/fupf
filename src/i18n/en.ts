@@ -60,6 +60,7 @@ export const en: Messages = {
     backLink: '← All glyphs',
     inputLabel: 'Text to turn into an identicon',
     modeLabel: 'Mode',
+    theme: { label: 'Theme', light: 'Light', dark: 'Dark' },
     bytes: 'Bytes used',
     samples: 'More names',
     layout: {

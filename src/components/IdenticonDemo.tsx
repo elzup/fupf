@@ -1,14 +1,7 @@
 import { useState } from 'react'
-import {
-  IDENTICON_MODES,
-  renderIdenticon,
-  type IdenticonMode,
-} from 'fupf-glyph'
+import { renderIdenticon, type IdenticonMode } from 'fupf-glyph'
 import { useMessages } from '../i18n'
-import {
-  DEFAULT_IDENTICON_MODE,
-  identiconCodeSample,
-} from '../lib/identiconSample'
+import { identiconCodeSample } from '../lib/identiconSample'
 import { CodeSample } from './CodeSample'
 import { IdenticonLayout } from './IdenticonLayout'
 
@@ -16,6 +9,8 @@ const DEFAULT_INPUT = 'fupf'
 // 同じ入力を大きさ違いで並べ、アバターの実寸 (24〜48px) でも形が読めるかを見せる
 const PREVIEW_SIZES = [96, 48, 32, 24]
 const SAMPLE_SIZE = 48
+// デモは pos16 を看板にする (掲載画像と同じ)。API の既定 (nested) とは別に決める
+const DEMO_MODES: readonly IdenticonMode[] = ['pos16', 'nested', 'aster']
 const SAMPLE_NAMES = [
   'alice',
   'bob',
@@ -57,7 +52,7 @@ function Identicon({
 export function IdenticonDemo() {
   const m = useMessages()
   const [input, setInput] = useState(DEFAULT_INPUT)
-  const [mode, setMode] = useState<IdenticonMode>(DEFAULT_IDENTICON_MODE)
+  const [mode, setMode] = useState<IdenticonMode>(DEMO_MODES[0])
   const { bytes } = renderIdenticon(input)
 
   return (
@@ -72,19 +67,25 @@ export function IdenticonDemo() {
           onChange={(event) => setInput(event.target.value)}
           aria-label={m.identicon.inputLabel}
         />
-        <label>
-          {m.identicon.modeLabel}{' '}
-          <select
-            value={mode}
-            onChange={(event) => setMode(event.target.value as IdenticonMode)}
-          >
-            {IDENTICON_MODES.map((value) => (
-              <option key={value} value={value}>
-                {m.modes[value]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div
+          className="radio-group segment"
+          role="radiogroup"
+          aria-label={m.identicon.modeLabel}
+        >
+          {DEMO_MODES.map((value) => (
+            <span key={value}>
+              <input
+                type="radio"
+                name="identicon-mode"
+                id={`identicon-mode-${value}`}
+                value={value}
+                checked={mode === value}
+                onChange={() => setMode(value)}
+              />
+              <label htmlFor={`identicon-mode-${value}`}>{value}</label>
+            </span>
+          ))}
+        </div>
       </div>
       <div className="identicon-main">
         <div className="identicon-sizes">
@@ -99,14 +100,19 @@ export function IdenticonDemo() {
         <CodeSample code={identiconCodeSample(input, mode)} />
       </div>
       <h3>{m.identicon.samples}</h3>
-      <ul className="identicon-samples">
-        {SAMPLE_NAMES.map((name) => (
-          <li key={name}>
-            <Identicon input={name} size={SAMPLE_SIZE} mode={mode} />
-            <span>{name}</span>
-          </li>
-        ))}
-      </ul>
+      {DEMO_MODES.map((value) => (
+        <div key={value} className="identicon-sample-row">
+          <code className="identicon-sample-mode">{value}</code>
+          <ul className="identicon-samples">
+            {SAMPLE_NAMES.map((name) => (
+              <li key={name}>
+                <Identicon input={name} size={SAMPLE_SIZE} mode={value} />
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   )
 }

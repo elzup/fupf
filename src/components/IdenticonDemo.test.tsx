@@ -4,15 +4,16 @@ import { IdenticonDemo } from './IdenticonDemo'
 
 const PREVIEW_COUNT = 4
 const SAMPLE_COUNT = 12
+const MODE_COUNT = 3
 
 describe('IdenticonDemo', () => {
   it('renders the default input at several sizes and the sample names', () => {
     const { container } = render(<IdenticonDemo />)
     expect(screen.getByLabelText('Identicon にする文字列')).toHaveValue('fupf')
     expect(container.querySelectorAll('.identicon > svg')).toHaveLength(
-      PREVIEW_COUNT + SAMPLE_COUNT
+      PREVIEW_COUNT + SAMPLE_COUNT * MODE_COUNT
     )
-    expect(screen.getByText('alice')).toBeInTheDocument()
+    expect(screen.getAllByText('alice')).toHaveLength(MODE_COUNT)
   })
 
   it('redraws the preview, bytes and code when the input changes', () => {
@@ -26,22 +27,22 @@ describe('IdenticonDemo', () => {
     )
     expect(screen.getByText('22 be 07 85 14')).toBeInTheDocument()
     expect(container.querySelector('.code-sample code')?.textContent).toContain(
-      "renderIdenticon('alice')"
+      "renderIdenticon('alice', { mode: 'pos16' })"
     )
   })
 
-  it('writes a non-default mode into the code sample', () => {
+  it('starts on pos16 and omits the default mode from the code sample', () => {
     const { container } = render(<IdenticonDemo />)
-    fireEvent.change(screen.getByLabelText('モード'), {
-      target: { value: 'pos16' },
-    })
+    expect(screen.getByLabelText('pos16')).toBeChecked()
+    fireEvent.click(screen.getByLabelText('nested'))
     expect(container.querySelector('.code-sample code')?.textContent).toContain(
-      "renderIdenticon('fupf', { mode: 'pos16' })"
+      "renderIdenticon('fupf')"
     )
   })
 
   it('shows which bytes of the input go to which field', () => {
     const { container } = render(<IdenticonDemo />)
+    fireEvent.click(screen.getByLabelText('nested'))
     fireEvent.change(screen.getByLabelText('Identicon にする文字列'), {
       target: { value: 'alice' },
     })
@@ -58,9 +59,7 @@ describe('IdenticonDemo', () => {
 
   it('drops the key start from the layout for pos16', () => {
     render(<IdenticonDemo />)
-    fireEvent.change(screen.getByLabelText('モード'), {
-      target: { value: 'pos16' },
-    })
+    fireEvent.click(screen.getByLabelText('pos16'))
     expect(screen.queryByText(/8 部品の環/)).not.toBeInTheDocument()
     expect(screen.getByText('23,224,320 (24.5bit)')).toBeInTheDocument()
   })

@@ -7,6 +7,21 @@
   --grid-line: #27272a;
 }
 
+/* identicon のページだけが使う明るい配色 (identicon.html の既定) */
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --panel: #f4f4f5;
+  --text: #18181b;
+  --muted: #52525b;
+  --accent: #0891b2;
+  --grid-line: #d4d4d8;
+}
+
+:root[data-theme='light'] .lang-switch,
+:root[data-theme='light'] .segment {
+  background: rgb(255 255 255 / 88%);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -239,6 +254,27 @@ aside h2 {
   margin: 0;
 }
 
+.identicon-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-group input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.identicon-sample-row {
+  display: grid;
+  gap: 4px;
+}
+
+.identicon-sample-mode {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .identicon-controls {
   display: flex;
   flex-wrap: wrap;
@@ -369,7 +405,8 @@ aside h2 {
   gap: 6px;
 }
 
-.lang-switch {
+.lang-switch,
+.segment {
   gap: 2px;
   padding: 3px;
   background: rgb(24 24 27 / 88%);
@@ -378,7 +415,8 @@ aside h2 {
   backdrop-filter: blur(8px);
 }
 
-.lang-switch label {
+.lang-switch label,
+.segment label {
   padding: 2px 8px;
   font-size: 0.7rem;
   border-color: transparent;
