@@ -127,6 +127,12 @@ describe('renderIdenticon', () => {
     expect(svg).toContain('x1="35.8" y1="36.8" x2="4.2" y2="36.8"')
   })
 
+  it('rejects glyph modes that identicons do not support', () => {
+    expect(() =>
+      renderIdenticon('alice', { mode: 'edges' as 'nested' })
+    ).toThrow(RangeError)
+  })
+
   it('does not put the input text into the svg', () => {
     const { svg } = renderIdenticon('zoe@example.com')
     expect(svg).not.toContain('zoe')

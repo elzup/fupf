@@ -200,6 +200,12 @@ export function renderIdenticon(
   options: Partial<IdenticonOptions> = {}
 ): IdenticonResult {
   const { mode = 'nested', size = DEFAULT_SIZE } = options
+  // 型の効かない JS から 0.2.0 までのモード (edges など) を渡されたとき、描画の途中で分かりにくく落ちないようにする
+  if (!IDENTICON_MODES.includes(mode)) {
+    throw new RangeError(
+      `identicon mode must be one of ${IDENTICON_MODES.join(', ')}, got ${String(mode)}`
+    )
+  }
   const bytes = identiconBytes(input)
   const spec = identiconSpec(bytes)
   const glyph = renderGlyph(spec.shape, glyphOptionsOf(mode, spec)).svg
