@@ -1,7 +1,7 @@
 {
   "name": "fupf-glyph",
   "version": "0.2.0",
-  "description": "Geometric identicons built from 256 (4^4) pattern glyphs, rendered as SVG strings. Zero dependencies, framework-free.",
+  "description": "Render 256 (4^4) pattern glyphs as SVG strings, and identicons built from them. Zero dependencies, framework-free.",
   "keywords": [
     "avatar",
     "byte",

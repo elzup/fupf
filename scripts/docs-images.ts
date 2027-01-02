@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { renderIdenticon, type GlyphMode } from 'fupf-glyph'
+import { renderIdenticon, type IdenticonMode } from 'fupf-glyph'
 
 const DOCS = new URL('../docs/', import.meta.url).pathname
 
@@ -23,7 +23,7 @@ function place(
   y: number,
   size: number,
   panel: Panel,
-  mode?: GlyphMode
+  mode?: IdenticonMode
 ): string {
   const { svg } = renderIdenticon(input, { size, mode })
   return `<g color="${panel.fg}">${svg.replace('<svg ', `<svg x="${x}" y="${y}" `)}</g>`
@@ -103,7 +103,7 @@ function awesomeImage(): void {
   )
 }
 
-// README の冒頭: 明暗それぞれの地に同じ名前を並べ、下段に同じ入力のモード違いを置く
+// README の冒頭: 同じ 8 つの名前を、nested (白地)・aster (暗い地)・pos16 (白地) の順に並べる
 function readmeImage(): void {
   const names = [
     'alice',
@@ -115,34 +115,18 @@ function readmeImage(): void {
     'grace',
     'heidi',
   ]
-  const modes: GlyphMode[] = [
-    'nested',
-    'triSplit',
-    'symbols',
-    'edges',
-    'aster',
-    'box',
-    'amida',
-    'dotLine',
-  ]
   const size = 72
   const pitch = 104
   const width = 32 * 2 + pitch * 7 + size
-  const row = (
-    y: number,
-    panel: Panel,
-    items: string[],
-    modeOf: (index: number) => GlyphMode | undefined,
-    input: (index: number) => string
-  ) =>
+  const row = (y: number, panel: Panel, mode: IdenticonMode) =>
     `<rect y="${y}" width="${width}" height="${size + 56}" fill="${panel.bg}"/>` +
-    items
-      .map((text, index) => {
+    names
+      .map((name, index) => {
         const x = 32 + index * pitch
         return (
-          place(input(index), x, y + 16, size, panel, modeOf(index)) +
+          place(name, x, y + 16, size, panel, mode) +
           label(
-            text,
+            name,
             x + size / 2,
             y + size + 40,
             panel.fg,
@@ -154,27 +138,9 @@ function readmeImage(): void {
       .join('')
   const rowHeight = size + 56
   const body = [
-    row(
-      0,
-      LIGHT,
-      names,
-      () => undefined,
-      (index) => names[index]
-    ),
-    row(
-      rowHeight,
-      DARK,
-      names,
-      () => undefined,
-      (index) => names[index]
-    ),
-    row(
-      rowHeight * 2,
-      LIGHT,
-      modes,
-      (index) => modes[index],
-      () => 'fupf'
-    ),
+    row(0, LIGHT, 'nested'),
+    row(rowHeight, DARK, 'aster'),
+    row(rowHeight * 2, LIGHT, 'pos16'),
   ].join('')
   writeSvgAndPng('fupf-identicons', width, rowHeight * 3, body, 2)
 }

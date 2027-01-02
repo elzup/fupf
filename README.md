@@ -4,48 +4,15 @@
 
 English | [日本語](README.ja.md)
 
-Geometric identicons built from 256 (`4^4`) pattern glyphs, rendered as SVG strings. Zero dependencies, framework-free.
+A preview that visualizes all `4↑4 = 4^4 = 256` pattern glyphs, and a zero-dependency library that renders them as SVG strings. It also makes [identicons](#identicon) from any string.
 
-![fupf identicons on light and dark backgrounds, and one input drawn in eight glyph modes](docs/fupf-identicons.png)
+![fupf glyph in 16² pos mode](docs/fupf-ss.png)
 
-**Demo:** https://elzup.github.io/fupf/ (type any text to get its identicon, and browse all 256 glyphs of each mode)
+**Demo:** https://elzup.github.io/fupf/ · **Identicon demo:** https://elzup.github.io/fupf/identicon.html
 
-## Identicon
+The Clock demo on the site samples the current HH, MM, and SS at roughly even intervals from the 256 patterns and displays them.
 
-```bash
-npm install fupf-glyph
-```
-
-```ts
-import { renderIdenticon } from 'fupf-glyph'
-
-const { svg } = renderIdenticon('alice') // 64px, Nested square glyphs, colored
-renderIdenticon('alice', { size: 40, mode: 'triSplit', colored: false })
-```
-
-`svg` is a standalone `<svg>` string: put it in the DOM, save it as a file, or use it as a data URI.
-
-### How it works
-
-The input is turned into 5 bytes, and each byte has one job:
-
-| Byte            | Decides                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| 0–3             | The glyphs of the 2×2 grid: top-left, top-right, bottom-left, bottom-right (256 shapes each) |
-| 4, upper 4 bits | The hue, one of 16 (`IDENTICON_HUES`, Tailwind 500 shades that read on light and dark)       |
-| 4, lower 4 bits | Which cells are inverted: filled with the hue, with the glyph cut out                        |
-
-- A string is encoded as UTF-8 and hashed with [cyrb53](https://github.com/bryc/code/blob/master/jshash/experimental/cyrb53.js) (not cryptographic). To use your own hash, pass its bytes instead: `renderIdenticon(new Uint8Array(digest))` uses the first 5 bytes.
-- The shape alone carries 32 bits, so the icon still differs in grayscale or for people who cannot tell the hues apart. With 1,000 people on one page, the chance that two of them get the same shape is about 0.01%.
-- Inverted cells cut the glyph out with an SVG mask, so the icon works on any background. `colored: false` draws everything in `currentColor`.
-- The input text never appears in the SVG.
-- The picture for a given input is part of the API: changing it would be a major version.
-
-`identiconBytes(input)` returns the 5 bytes, and `mode` accepts any of the glyph modes below. Nested square (`nested`) is the default because its filled shapes stay readable at avatar sizes (24–48px).
-
-## Glyphs
-
-Each glyph draws one byte (`4↑4 = 4^4 = 256` patterns). The Clock demo on the site samples the current HH, MM, and SS at roughly even intervals from the 256 patterns and displays them.
+## Modes
 
 ![Mode cards with sample glyphs and mode ids](docs/fupf-modes.png)
 
@@ -64,7 +31,13 @@ Labels in parentheses are the names shown in the UI.
 - **Amida** (あみだ): `4^3 * 4 amida type` — four vertical bars; in each of the top/middle/bottom rows choose "no rung / 1–2 / 2–3 / 3–4", then trace the path from one of four start positions. Rungs not taken are highlighted, and bars touched by neither a rung nor the path can be drawn normally, in another color, or hidden.
 - **Nested square** (二重四角): `2^4 * 2^4 nested type` — an outer and an inner square, both cut by the diagonals. Upper 4 bits fill the outer trapezoids, lower 4 bits the inner right isosceles triangles (each top → right → bottom → left); when both are on for a side they merge into one large triangle. Drawn filled or as borders only.
 
-![fupf glyph in 16² pos mode](docs/fupf-ss.png)
+## Library
+
+The SVG renderer is published on npm as `fupf-glyph` (zero dependencies, ESM + CJS, typed).
+
+```bash
+npm install fupf-glyph
+```
 
 ### Rendering a glyph
 
@@ -74,7 +47,7 @@ import { renderGlyph } from 'fupf-glyph'
 const { svg, notation } = renderGlyph(0xa5, { mode: 'pos16', size: 64 })
 ```
 
-Each mode is also exported on its own (`renderPos16`, `renderAmida`, ...). Options depend on `mode` and are type-checked. Importing a single mode bundles to about 0.5–1.4 kB gzip; all modes are about 6 kB, and `renderIdenticon` (which can draw any mode) about 8 kB.
+Each mode is also exported on its own (`renderPos16`, `renderAmida`, ...). Options depend on `mode` and are type-checked. Importing a single mode bundles to about 0.5–1.4 kB gzip; all modes are about 6 kB.
 
 Glyphs are drawn like text: lines and fills use `currentColor`, so they follow the surrounding `color` on dark and light backgrounds alike. Lighter tones and guides are expressed with opacity; color-coded parts (path order, aster directions, ...) use mid-tone accents that read on both. Every mode also accepts:
 
@@ -91,6 +64,39 @@ renderGlyph(0x5a, {
 
 Some modes have their own defaults on top of `DEFAULT_PALETTE` (`MODE_PALETTES`: symbols and triSplit in cyan / pink, box in indigo / amber); a `palette` you pass wins over them.
 
+## Identicon
+
+![fupf identicons: the same 8 names in the nested mode on white, aster on black and pos16 on white](docs/fupf-identicons.png)
+
+```ts
+import { renderIdenticon } from 'fupf-glyph'
+
+const { svg } = renderIdenticon('alice') // 64px, Nested square glyph
+renderIdenticon('alice', { size: 40, mode: 'pos16' })
+```
+
+`svg` is a standalone `<svg>` string: put it in the DOM, save it as a file, or use it as a data URI. The background is left transparent.
+
+### How it works
+
+The input is turned into 5 bytes. One glyph gives the shape; the other 4 bytes, read as one 32-bit number `n`, pick 3 colors and where they sit:
+
+| Read from            | Decides                                                                    | Choices |
+| -------------------- | -------------------------------------------------------------------------- | ------- |
+| byte 0               | The glyph                                                                  | 256     |
+| `n mod 3360`         | 3 different hues out of 16 (OKLCH, 22.5° apart), in order                  | 3,360   |
+| `⌊n / 3360⌋ mod 8`   | Where the 3 key pieces start on the ring of 8 pieces (not used by `pos16`) | 8       |
+| `⌊n / 26880⌋ mod 27` | Light, plain or deep tone for each key piece                               | 27      |
+
+- The glyph has 8 pieces on a ring (`aster`: the 8 sectors; `nested`: outer and inner piece of each side in turn). 3 pieces in a row are the keys, one per color. A key piece that is missing from the shape is drawn as a short edge in its color instead (an arc for `aster`, a frame side for `nested`), so all 3 colors show up whatever the shape. Only those 3 places can get an edge. The other pieces cycle through the 3 colors. In `pos16`, the start, the end and the line carry the 3 colors.
+- Because the 3 colors always show, every combination is a different picture: 256 × 3,360 × 8 × 27 ≈ 186 million (27.5 bits) for `nested` and `aster`, 256 × 3,360 × 27 ≈ 23 million (24.5 bits) for `pos16`. For comparison, a 5×5 mirrored pixel grid has 15 bits of shape.
+- A string is encoded as UTF-8 and hashed with [cyrb53](https://github.com/bryc/code/blob/master/jshash/experimental/cyrb53.js) (not cryptographic). To use your own hash, pass its bytes instead: `renderIdenticon(new Uint8Array(digest))` uses the first 5 bytes.
+- The colors are fixed (`IDENTICON_PALETTE`) and every tone stays visible on both white and dark backgrounds.
+- The input text never appears in the SVG.
+- The picture for a given input is part of the API: changing it would be a major version.
+
+`identiconBytes(input)` returns the 5 bytes and `identiconSpec(bytes)` reads them. `mode` is one of `nested` (default), `aster` and `pos16`. The identicon only uses glyph options that you can pass to `renderGlyph` yourself: `piecePaints` and `edgePieces` for `nested` and `aster`, `partPaints` for `pos16`. Without them, glyphs render exactly as before.
+
 ## Files
 
 - `src/` — React + TypeScript source
@@ -98,7 +104,7 @@ Some modes have their own defaults on top of `DEFAULT_PALETTE` (`MODE_PALETTES`:
   - `lib/` — app state and the mapping from UI state to glyph options
   - `components/` — React components
 - `scripts/docs-images.ts` — regenerates the images in `docs/` (`nr docs:images`, needs `rsvg-convert`)
-- `index.html` — Vite entry point
+- `index.html` — Vite entry point of the glyph page, `identicon.html` — the identicon page
 
 ## Development
 
