@@ -11,18 +11,36 @@ import {
   type Paint,
 } from '../palette.js'
 
+/**
+ * 役割ごとの色。始点・終点の色は周りの升にも薄く付く。
+ * 始点と終点が同じときは、印の外の輪を始点、内の点を終点、破線の輪を線の色で描き、3 色とも見えるようにする
+ */
+export interface Pos16PartPaints {
+  start: Paint
+  end: Paint
+  line: Paint
+  /** 始点・終点以外の点 */
+  dots: Paint
+}
+
 export interface Pos16Options extends BaseGlyphOptions {
   monochrome: boolean
   showLine: boolean
   showNeighborhood: boolean
   showBoundary: boolean
+  /** 指定すると accent / muted / rail の代わりに役割ごとの色で描く */
+  partPaints: Pos16PartPaints
 }
 
 interface Pos16RenderOptions {
   showLine: boolean
   showNeighborhood: boolean
   showBoundary: boolean
+  partPaints?: Pos16PartPaints
 }
+
+// 役割ごとの色で描くときの、始点・終点の周りの升の濃さ
+const PART_SQUARE_OPACITY = 0.3
 
 interface Pos16Geometry {
   pad: number
@@ -49,25 +67,26 @@ export function pos16Svg(
   const end = index & 0x0f
   const geometry = createGeometry(size)
   const accentColor = palette.accents[0]
-  const backgrounds = renderBackgrounds(
-    start,
-    end,
-    geometry,
-    options.showNeighborhood,
-    palette
-  )
+  const parts = options.partPaints
+  const backgrounds = parts
+    ? renderPartSquares(start, end, geometry, parts)
+    : renderBackgrounds(start, end, geometry, options.showNeighborhood, palette)
   const boundary = options.showBoundary
     ? renderNeighborhoodBoundary(start, end, geometry, accentColor)
     : ''
-  const markers = renderMarkers(
-    start,
-    end,
-    geometry,
-    accentColor,
-    palette.muted
-  )
+  const markers = renderMarkers(start, end, geometry, {
+    start: parts?.start ?? accentColor,
+    end: parts?.end ?? accentColor,
+    dot: parts?.dots ?? palette.muted,
+  })
   const line = options.showLine
-    ? renderConnectingLine(start, end, geometry, accentColor, size)
+    ? renderConnectingLine(
+        start,
+        end,
+        geometry,
+        size,
+        parts?.line ?? accentColor
+      )
     : ''
 
   return `<svg viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet">${backgrounds}${boundary}${markers}${line}</svg>`
@@ -132,37 +151,60 @@ function renderBackgrounds(
   }).join('')
 }
 
+/** 始点・終点の周りの升を、それぞれの色で薄く塗る (重なる升は両方の色が重なる) */
+function renderPartSquares(
+  start: number,
+  end: number,
+  geometry: Pos16Geometry,
+  parts: Pos16PartPaints
+): string {
+  const offset = geometry.blockSize / 2
+  const radius = geometry.blockSize * 0.18
+  const square = (index: number, paint: Paint) => {
+    const [x, y] = positionAt(index, geometry)
+    return `<rect x="${x - offset}" y="${y - offset}" width="${geometry.blockSize}" height="${geometry.blockSize}" rx="${radius}" ${fillAttr(paint, PART_SQUARE_OPACITY)}/>`
+  }
+  return Array.from({ length: 16 }, (_, index) =>
+    [
+      isInNeighborhood(index, start) ? square(index, parts.start) : '',
+      start !== end && isInNeighborhood(index, end)
+        ? square(index, parts.end)
+        : '',
+    ].join('')
+  ).join('')
+}
+
 function renderMarkers(
   start: number,
   end: number,
   geometry: Pos16Geometry,
-  accentColor: Paint,
-  dotColor: Paint
+  colors: { start: Paint; end: Paint; dot: Paint }
 ): string {
+  const { start: startColor, end: endColor, dot: dotColor } = colors
   return Array.from({ length: 16 }, (_, index) => {
     const [x, y] = positionAt(index, geometry)
     if (index === start && start === end) {
       return `<circle cx="${x}" cy="${y}" r="${
         geometry.halfBlock * 0.9
-      }" fill="none" ${strokeAttr(accentColor)} stroke-width="${
+      }" fill="none" ${strokeAttr(startColor)} stroke-width="${
         geometry.lineWidth
       }"/><circle cx="${x}" cy="${y}" r="${
         geometry.halfBlock * 0.5
-      }" ${fillAttr(accentColor)}/>`
+      }" ${fillAttr(endColor)}/>`
     }
     if (index === start) {
       return `<circle cx="${x}" cy="${y}" r="${
         geometry.halfBlock * 0.75
-      }" fill="none" ${strokeAttr(accentColor)} stroke-width="${
+      }" fill="none" ${strokeAttr(startColor)} stroke-width="${
         geometry.lineWidth
       }"/><circle cx="${x}" cy="${y}" r="${
         geometry.halfBlock * 0.3
-      }" ${fillAttr(accentColor)}/>`
+      }" ${fillAttr(startColor)}/>`
     }
     if (index === end) {
       return `<circle cx="${x}" cy="${y}" r="${
         geometry.halfBlock * 0.65
-      }" ${fillAttr(accentColor)}/>`
+      }" ${fillAttr(endColor)}/>`
     }
     return `<circle cx="${x}" cy="${y}" r="${
       geometry.halfBlock * 0.18
@@ -174,8 +216,8 @@ function renderConnectingLine(
   start: number,
   end: number,
   geometry: Pos16Geometry,
-  accentColor: Paint,
-  size: number
+  size: number,
+  accentColor: Paint
 ): string {
   const [startX, startY] = positionAt(start, geometry)
   if (start === end) {

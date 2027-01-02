@@ -11,8 +11,9 @@ import {
   resolvePalette,
   strokeAttr,
 } from '../palette.js'
+import { EDGE_WIDTH_RATIO, piecePaint, type PieceOptions } from '../pieces.js'
 
-export interface AsterOptions extends BaseGlyphOptions {
+export interface AsterOptions extends BaseGlyphOptions, PieceOptions {
   fillMode: AsterFillMode
   fillColor: AsterFillColor
   cross: boolean
@@ -33,7 +34,7 @@ export function asterSvg(
     fillMode?: AsterFillMode
     fillColor?: AsterFillColor
     cross?: boolean
-  } = {},
+  } & Partial<PieceOptions> = {},
   palette = resolvePalette({}, 'aster')
 ): AsterSvgResult {
   const fillMode = options.fillMode ?? 'solid'
@@ -83,7 +84,7 @@ export function asterSvg(
       const next = (i + 1) % 8
       if (on(i) && on(next)) {
         const colorIdx = fillColor === 'run' ? runStart(i) : i
-        const fill = spectrumAt(colorIdx)
+        const fill = piecePaint(options, i, spectrumAt(colorIdx))
         const [x1, y1] = pointAt(i)
         const [x2, y2] = pointAt(next)
         parts.push(
@@ -98,10 +99,24 @@ export function asterSvg(
     const coveredByFill =
       fillMode !== 'none' && (on((i + 7) % 8) || on((i + 1) % 8))
     if (coveredByFill) continue
-    const spokeColor = spectrumAt(i)
+    const spokeColor = piecePaint(options, i, spectrumAt(i))
     const [x2, y2] = pointAt(i)
     parts.push(
       `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" ${strokeAttr(spokeColor)} stroke-width="${lineWidth}" stroke-linecap="round"/>`
+    )
+  }
+
+  // 扇形が無い部品のうち edgePieces に入っているものは、その部品の円周を線で描く。
+  // 隣の弧と端が重なって 1 本に見えないよう、弧の両端を少し (0.06 rad) 詰める
+  const arcGap = 0.06
+  const edgeWidth = Math.round(size * EDGE_WIDTH_RATIO * 100) / 100
+  for (const i of options.edgePieces ?? []) {
+    const hasSector = fillMode !== 'none' && on(i) && on((i + 1) % 8)
+    if (hasSector) continue
+    const from = -Math.PI / 2 + i * (Math.PI / 4) + arcGap
+    const to = -Math.PI / 2 + (i + 1) * (Math.PI / 4) - arcGap
+    parts.push(
+      `<path d="M ${cx + r * Math.cos(from)} ${cy + r * Math.sin(from)} A ${r} ${r} 0 0 1 ${cx + r * Math.cos(to)} ${cy + r * Math.sin(to)}" fill="none" ${strokeAttr(piecePaint(options, i, spectrumAt(i)))} stroke-width="${edgeWidth}" stroke-linecap="round"/>`
     )
   }
 

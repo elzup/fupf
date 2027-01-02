@@ -9,9 +9,11 @@ import {
   resolvePalette,
   strokeAttr,
   type GlyphPalette,
+  type Paint,
 } from '../palette.js'
+import { EDGE_WIDTH_RATIO, piecePaint, type PieceOptions } from '../pieces.js'
 
-export interface NestedOptions extends BaseGlyphOptions {
+export interface NestedOptions extends BaseGlyphOptions, PieceOptions {
   style: NestedStyle
 }
 
@@ -72,6 +74,71 @@ function regionShapes(index: number, frame: NestedFrame): Point[][] {
   })
 }
 
+const isPieceOn = (index: number, piece: number) =>
+  ((index >> (7 - piece)) & 1) === 1
+
+/** 部品 0-3 は外の台形 (上・右・下・左)、4-7 は内の三角 (上・右・下・左) */
+function pieceShape(frame: NestedFrame, piece: number): Point[] {
+  const { outer, inner, center } = frame
+  const side = piece % 4
+  const next = (side + 1) % 4
+  return piece < 4
+    ? [outer[side], outer[next], inner[next], inner[side]]
+    : [inner[side], inner[next], center]
+}
+
+/**
+ * 部品ごとに色を変えるときは、外と内が両方あっても 1 つの三角形にまとめず部品ごとに描く。
+ * 塗りでは隣の部品との境目に下地が透けないよう、同じ色の細い線で縁を少し広げる
+ */
+function piecePolygons(
+  index: number,
+  frame: NestedFrame,
+  size: number,
+  style: NestedStyle,
+  pieces: Partial<PieceOptions>,
+  palette: GlyphPalette
+): string[] {
+  const paintOf = (piece: number): string => {
+    const paint = piecePaint(pieces, piece, palette.fg)
+    return style === 'fill'
+      ? `${fillAttr(paint)} ${strokeAttr(paint)} stroke-width="${round(size * 0.0075)}" stroke-linejoin="round"`
+      : `fill="none" ${strokeAttr(paint)} stroke-width="${round(size * 0.04)}" stroke-linejoin="round"`
+  }
+  return [0, 1, 2, 3, 4, 5, 6, 7]
+    .filter((piece) => isPieceOn(index, piece))
+    .map(
+      (piece) =>
+        `<polygon points="${pointsAttr(pieceShape(frame, piece))}" ${paintOf(piece)}/>`
+    )
+}
+
+/** 無い部品のうち edgePieces に入っているものは、外の台形なら外枠の辺、内の三角なら内枠の辺を線で描く */
+function edgeLines(
+  index: number,
+  frame: NestedFrame,
+  size: number,
+  pieces: Partial<PieceOptions>,
+  fallback: Paint
+): string[] {
+  // 角で隣の辺の線とつながって 1 本に見えないよう、辺の両端を詰める
+  const inset = size * 0.025
+  return (pieces.edgePieces ?? [])
+    .filter((piece) => !isPieceOn(index, piece))
+    .map((piece) => {
+      const corners = piece < 4 ? frame.outer : frame.inner
+      const side = piece % 4
+      const [ax, ay] = corners[side]
+      const [bx, by] = corners[(side + 1) % 4]
+      const length = Math.hypot(bx - ax, by - ay)
+      const [dx, dy] = [
+        ((bx - ax) / length) * inset,
+        ((by - ay) / length) * inset,
+      ]
+      return `<line x1="${round(ax + dx)}" y1="${round(ay + dy)}" x2="${round(bx - dx)}" y2="${round(by - dy)}" ${strokeAttr(piecePaint(pieces, piece, fallback))} stroke-width="${round(size * EDGE_WIDTH_RATIO)}" stroke-linecap="round"/>`
+    })
+}
+
 function guideLines(frame: NestedFrame, guide: string): string[] {
   const { outer, inner } = frame
   const squares = [outer, inner].map(
@@ -99,7 +166,8 @@ export function nestedSvg(
   index: number,
   size = DEFAULT_GLYPH_SIZE,
   style: NestedStyle = 'fill',
-  palette: GlyphPalette = resolvePalette({}, 'nested')
+  palette: GlyphPalette = resolvePalette({}, 'nested'),
+  pieces: Partial<PieceOptions> = {}
 ): string {
   const frame = nestedFrame(size)
   const guide = `${strokeAttr(palette.guide)} stroke-width="0.5"`
@@ -108,10 +176,14 @@ export function nestedSvg(
     style === 'fill'
       ? fillAttr(palette.fg)
       : `fill="none" ${strokeAttr(palette.fg)} stroke-width="${round(size * 0.04)}" stroke-linejoin="round"`
-  const regions = regionShapes(index, frame).map(
-    (points) => `<polygon points="${pointsAttr(points)}" ${paint}/>`
-  )
-  return `<svg viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet">${[...guideLines(frame, guide), ...regions].join('')}</svg>`
+  const regions =
+    pieces.piecePaints === undefined
+      ? regionShapes(index, frame).map(
+          (points) => `<polygon points="${pointsAttr(points)}" ${paint}/>`
+        )
+      : piecePolygons(index, frame, size, style, pieces, palette)
+  const edges = edgeLines(index, frame, size, pieces, palette.fg)
+  return `<svg viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet">${[...guideLines(frame, guide), ...regions, ...edges].join('')}</svg>`
 }
 
 export function nestedNotation(index: number): string {
@@ -128,7 +200,8 @@ export function renderNested(
       index,
       options.size ?? DEFAULT_GLYPH_SIZE,
       options.style ?? 'fill',
-      resolvePalette(options, 'nested')
+      resolvePalette(options, 'nested'),
+      options
     ),
     notation: nestedNotation(index),
   }
