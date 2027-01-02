@@ -5,7 +5,6 @@ import { Grid } from './components/Grid'
 import { ClockDemo } from './components/ClockDemo'
 import { LangSwitch } from './components/LangSwitch'
 import { TextDemo } from './components/TextDemo'
-import { IdenticonDemo } from './components/IdenticonDemo'
 import { useEffect } from 'react'
 import { usePersistentState } from './hooks/usePersistentState'
 import { getMessages, MessagesContext } from './i18n'
@@ -34,7 +33,6 @@ export default function App() {
           handleUpdate({ emphasizeSingleBit: value })
         }
       />
-      <IdenticonDemo />
       <ModeSwitch
         currentMode={state.currentMode}
         colorScheme={state.colorScheme}

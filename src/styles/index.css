@@ -883,3 +883,72 @@ aside h2 {
     height: 32px;
   }
 }
+
+.identicon-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 32px 0;
+}
+
+.identicon-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+
+.identicon-header a {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.identicon-header a:hover,
+.identicon-header a:focus-visible {
+  color: var(--text);
+}
+
+.identicon-layout p {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.identicon-layout table {
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.identicon-layout th,
+.identicon-layout td {
+  padding: 4px 10px 4px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.identicon-layout th {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.identicon-layout .num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.identicon-hue {
+  white-space: nowrap;
+}
+
+.identicon-hue + .identicon-hue {
+  margin-left: 0.8em;
+}
+
+.identicon-swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}

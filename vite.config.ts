@@ -27,6 +27,19 @@ export default defineConfig({
     alias: [{ find: /^fupf-glyph$/, replacement: GLYPH_ENTRY }],
   },
   base: './',
+  build: {
+    // グリフのページ (index.html) と identicon のページを別々の入口にする
+    rollupOptions: {
+      input: {
+        main: decodeURIComponent(
+          new URL('./index.html', import.meta.url).pathname
+        ),
+        identicon: decodeURIComponent(
+          new URL('./identicon.html', import.meta.url).pathname
+        ),
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

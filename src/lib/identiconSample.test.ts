@@ -9,7 +9,7 @@ describe('quoteLiteral', () => {
 
 describe('identiconCodeSample', () => {
   it('omits options that match the defaults', () => {
-    expect(identiconCodeSample('alice', 'nested', true)).toBe(
+    expect(identiconCodeSample('alice', 'nested')).toBe(
       [
         "import { renderIdenticon } from 'fupf-glyph'",
         '',
@@ -18,9 +18,9 @@ describe('identiconCodeSample', () => {
     )
   })
 
-  it('writes the mode and colored options when they differ', () => {
-    expect(identiconCodeSample('bob', 'edges', false)).toContain(
-      "renderIdenticon('bob', { mode: 'edges', colored: false })"
+  it('writes the mode when it differs', () => {
+    expect(identiconCodeSample('bob', 'aster')).toContain(
+      "renderIdenticon('bob', { mode: 'aster' })"
     )
   })
 })

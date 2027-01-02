@@ -2,7 +2,7 @@ import type { Messages } from './ja'
 
 export const en: Messages = {
   description:
-    '4 elements × 2 bits = 8 bits = 256 pattern glyphs, drawn as Border, Tile, Polygon, Corner path, Dot + line, Aster, Dice, 16² pos, Amida and Nested square. Four glyphs in a 2×2 grid also make an identicon from any string.',
+    '4 elements × 2 bits = 8 bits = 256 pattern glyphs, drawn as Border, Tile, Polygon, Corner path, Dot + line, Aster, Dice, 16² pos, Amida and Nested square.',
   languageLabel: 'Language',
   modeNav: 'Mode',
   modes: {
@@ -53,14 +53,30 @@ export const en: Messages = {
   code: { copy: 'Copy', copied: 'Copied' },
 
   identicon: {
+    pageTitle: 'fupf identicon',
     heading: 'Identicon',
     description:
-      'A string is hashed to 5 bytes: 4 bytes pick the glyphs of a 2×2 grid, and the last byte picks a hue and which cells are inverted (40 bits in all). The same input always gives the same icon.',
+      'A string is hashed to 5 bytes. One byte picks the glyph; the other four pick 3 colors out of 16 hues, where those 3 colors sit, and their tones. All 3 colors show up whatever the shape, and the background stays transparent. The same input always gives the same icon.',
+    backLink: '← All glyphs',
     inputLabel: 'Text to turn into an identicon',
     modeLabel: 'Mode',
-    colored: 'Color',
     bytes: 'Bytes used',
     samples: 'More names',
+    layout: {
+      heading: 'Byte layout',
+      field: 'Field',
+      position: 'How it is read',
+      count: 'Choices',
+      value: 'For this input',
+      shape: 'Shape (glyph)',
+      palette: '3 colors (distinct, out of 16 hues)',
+      keyStart: 'Where the 3 colors sit (start on the ring of 8 pieces)',
+      tones: 'Tones of the 3 colors',
+      colorNumber: 'n = bytes 1-4 as a 32-bit number',
+      toneNames: ['light', 'plain', 'deep'],
+      keyStartNote: 'not used by pos16 (start, end and line carry the colors)',
+      total: 'Total',
+    },
   },
 
   preview: {

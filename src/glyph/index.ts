@@ -5,19 +5,29 @@ import { renderDotLine, type DotLineOptions } from './modes/dotLine.js'
 import { renderEdges, type EdgesOptions } from './modes/edges.js'
 import { renderNested, type NestedOptions } from './modes/nested.js'
 import { renderPath, type PathOptions } from './modes/path.js'
-import { renderPos16, type Pos16Options } from './modes/pos16.js'
+import {
+  renderPos16,
+  type Pos16Options,
+  type Pos16PartPaints,
+} from './modes/pos16.js'
 import { renderSymbols, type SymbolsOptions } from './modes/symbols.js'
 import { renderTriSplit, type TriSplitOptions } from './modes/triSplit.js'
 
 export { renderGlyph, type GlyphMode, type GlyphOptions } from './render.js'
 export {
-  IDENTICON_HUES,
+  IDENTICON_MODES,
+  IDENTICON_PALETTE,
   identiconBytes,
+  identiconSpec,
   renderIdenticon,
   type IdenticonInput,
+  type IdenticonMode,
   type IdenticonOptions,
   type IdenticonResult,
+  type IdenticonSpec,
+  type IdenticonTone,
 } from './identicon.js'
+export { type PieceOptions } from './pieces.js'
 export { renderAmida, renderAster, renderBox, renderDotLine, renderEdges }
 export { renderNested, renderPath, renderPos16, renderSymbols, renderTriSplit }
 export type {
@@ -29,6 +39,7 @@ export type {
   NestedOptions,
   PathOptions,
   Pos16Options,
+  Pos16PartPaints,
   SymbolsOptions,
   TriSplitOptions,
 }

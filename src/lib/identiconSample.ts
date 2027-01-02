@@ -1,7 +1,7 @@
-import type { GlyphMode } from 'fupf-glyph'
+import type { IdenticonMode } from 'fupf-glyph'
 import { PACKAGE_NAME } from './codeSample'
 
-export const DEFAULT_IDENTICON_MODE: GlyphMode = 'nested'
+export const DEFAULT_IDENTICON_MODE: IdenticonMode = 'nested'
 
 /** 入力をそのまま貼れる JS の文字列リテラルにする (コード例はシングルクォートで統一) */
 export function quoteLiteral(text: string): string {
@@ -15,14 +15,9 @@ export function quoteLiteral(text: string): string {
 /** 既定値と同じオプションは書かない (コード例を最短にする) */
 export function identiconCodeSample(
   input: string,
-  mode: GlyphMode,
-  isColored: boolean
+  mode: IdenticonMode
 ): string {
-  const entries = [
-    mode === DEFAULT_IDENTICON_MODE ? undefined : `mode: '${mode}'`,
-    isColored ? undefined : 'colored: false',
-  ].filter((entry) => entry !== undefined)
-  const options = entries.length > 0 ? `, { ${entries.join(', ')} }` : ''
+  const options = mode === DEFAULT_IDENTICON_MODE ? '' : `, { mode: '${mode}' }`
   return [
     `import { renderIdenticon } from '${PACKAGE_NAME}'`,
     '',

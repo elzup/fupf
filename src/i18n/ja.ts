@@ -12,7 +12,7 @@ import type {
 
 export const ja = {
   description:
-    '4要素 × 2bit = 8bit = 256通りのパターン図形を、ボーダー、タイル、ポリゴン、4隅パス、丸点+線、Aster、ダイス、16² pos、あみだ、二重四角で表現します。グリフを 2×2 に並べると、任意の文字列から identicon も作れます。',
+    '4要素 × 2bit = 8bit = 256通りのパターン図形を、ボーダー、タイル、ポリゴン、4隅パス、丸点+線、Aster、ダイス、16² pos、あみだ、二重四角で表現します。',
   languageLabel: '言語',
   modeNav: 'モード選択',
   modes: {
@@ -63,14 +63,30 @@ export const ja = {
   code: { copy: 'コピー', copied: 'コピーしました' },
 
   identicon: {
+    pageTitle: 'fupf identicon',
     heading: 'Identicon',
     description:
-      '文字列をハッシュして 5 byte を取り、4 byte を 2×2 のグリフ、残り 1 byte を色相と反転するマスに使います (計 40bit)。同じ入力からは常に同じ図形になります。',
+      '文字列をハッシュして 5 byte を取ります。1 byte でグリフの形を、残りの 4 byte で 16 色相から選ぶ 3 色・その 3 色を置く場所・濃淡を決めます。3 色はどの形でも必ず見え、地は塗りません (透明)。同じ入力からは常に同じ図形になります。',
+    backLink: '← グリフの一覧',
     inputLabel: 'Identicon にする文字列',
     modeLabel: 'モード',
-    colored: '色',
     bytes: '使った byte',
     samples: 'いろいろな名前',
+    layout: {
+      heading: 'byte の割り当て',
+      field: '項目',
+      position: '求め方',
+      count: '通り',
+      value: 'この入力では',
+      shape: '形 (グリフ)',
+      palette: '3 色 (16 色相から重複なし)',
+      keyStart: '3 色を置く場所 (8 部品の環の開始位置)',
+      tones: '3 色の濃淡',
+      colorNumber: 'byte1-4 を 32bit の数 n として',
+      toneNames: ['薄い', 'そのまま', '濃い'],
+      keyStartNote: 'pos16 は始点・終点・線に置くので使わない',
+      total: '合計',
+    },
   },
 
   preview: {

@@ -30,14 +30,38 @@ describe('IdenticonDemo', () => {
     )
   })
 
-  it('writes non-default options into the code sample', () => {
+  it('writes a non-default mode into the code sample', () => {
     const { container } = render(<IdenticonDemo />)
     fireEvent.change(screen.getByLabelText('モード'), {
-      target: { value: 'triSplit' },
+      target: { value: 'pos16' },
     })
-    fireEvent.click(screen.getByLabelText('色'))
     expect(container.querySelector('.code-sample code')?.textContent).toContain(
-      "renderIdenticon('fupf', { mode: 'triSplit', colored: false })"
+      "renderIdenticon('fupf', { mode: 'pos16' })"
     )
+  })
+
+  it('shows which bytes of the input go to which field', () => {
+    const { container } = render(<IdenticonDemo />)
+    fireEvent.change(screen.getByLabelText('Identicon にする文字列'), {
+      target: { value: 'alice' },
+    })
+    // alice = 22 be 07 85 14: 形 0x22、色の数 n = 0xbe078514
+    expect(screen.getByText('0x22')).toBeInTheDocument()
+    expect(screen.getByText('n = 3188163860')).toBeInTheDocument()
+    // 色相 4・1・6、開始位置 2、濃淡は 濃い・そのまま・濃い
+    const values = [
+      ...container.querySelectorAll('.identicon-layout tbody tr'),
+    ].map((row) => row.lastElementChild?.textContent?.trim())
+    expect(values).toEqual(['0x22', '4 1 6', '2', '濃い そのまま 濃い', ''])
+    expect(screen.getByText('185,794,560 (27.5bit)')).toBeInTheDocument()
+  })
+
+  it('drops the key start from the layout for pos16', () => {
+    render(<IdenticonDemo />)
+    fireEvent.change(screen.getByLabelText('モード'), {
+      target: { value: 'pos16' },
+    })
+    expect(screen.queryByText(/8 部品の環/)).not.toBeInTheDocument()
+    expect(screen.getByText('23,224,320 (24.5bit)')).toBeInTheDocument()
   })
 })
